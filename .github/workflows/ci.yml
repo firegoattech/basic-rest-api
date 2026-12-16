@@ -92,7 +92,6 @@ jobs:
     # GitHub has no "latest" label for ARM; this matches the current ubuntu-latest (26.04).
     runs-on: ubuntu-26.04-arm
     needs: test
-
     permissions:
       contents: read
       # Lets the job get a GitHub OIDC token to assume the AWS role, so no AWS keys are stored in GitHub.
@@ -111,6 +110,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Build image
+        id: build
         run: docker build --tag "$API_IMAGE" .
 
       - name: Start stack
