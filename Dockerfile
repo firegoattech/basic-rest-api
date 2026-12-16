@@ -1,3 +1,5 @@
+# Images are named in FROM lines so Dependabot can find and update them. Docker Official Images come from
+# AWS's mirror rather than Docker Hub, whose pulls fail on GitHub's runners.
 # Images are named in FROM lines so Dependabot can find and update them.
 FROM ghcr.io/astral-sh/uv:0.13.16 AS uv
 
