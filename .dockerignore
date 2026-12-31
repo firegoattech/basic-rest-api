@@ -17,5 +17,6 @@ Dockerfile
 .dockerignore
 docker-compose.yaml
 
+# Ignore tests for now
 tests/
 .coverage
