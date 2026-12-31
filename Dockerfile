@@ -6,7 +6,6 @@ FROM ghcr.io/astral-sh/uv:0.13.16 AS uv
 FROM public.ecr.aws/docker/library/python:3.15-slim
 LABEL authors="Jonathan Castellani"
 
-
 COPY --from=uv /uv /uvx /bin/
 
 ENV VIRTUAL_ENV=/app/.venv
@@ -30,5 +29,17 @@ RUN uv sync --frozen --no-cache --no-dev
 
 EXPOSE 8000
 
-ENTRYPOINT ["uvicorn", "basic_rest_api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# OpenTelemetry defaults that hold wherever the image runs. The collector's address differs per environment, so
+# OTEL_EXPORTER_OTLP_ENDPOINT is left to the deployment (unset, the SDK sends to http://localhost:4317, e.g. a sidecar).
+# Health checks poll /health constantly, so it is kept out of the traces.
+ENV OTEL_SERVICE_NAME=basic-rest-api \
+    OTEL_EXPORTER_OTLP_PROTOCOL=grpc \
+    OTEL_TRACES_EXPORTER=otlp \
+    OTEL_METRICS_EXPORTER=otlp \
+    OTEL_LOGS_EXPORTER=otlp \
+    OTEL_PYTHON_FASTAPI_EXCLUDED_URLS=health
+#   OTEL_EXPORTER_OTLP_ENDPOINT
+
+# opentelemetry-instrument patches FastAPI, SQLAlchemy, psycopg and logging at startup; OTEL_* variables configure it.
+ENTRYPOINT ["opentelemetry-instrument", "uvicorn", "basic_rest_api.main:app", "--host", "0.0.0.0", "--port", "8000"]
 # ENTRYPOINT ["bash"]
