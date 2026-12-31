@@ -171,6 +171,7 @@ jobs:
             --accepted-media-types application/vnd.oci.image.index.v1+json application/vnd.oci.image.manifest.v1+json \
               application/vnd.docker.distribution.manifest.list.v2+json application/vnd.docker.distribution.manifest.v2+json \
             --output json | jq -c '.images[0] // empty')"
+          
           if [ -n "$existing" ]; then
             if ! error="$(aws ecr put-image --repository-name "$ECR_REPOSITORY" --image-tag "$branch_tag" \
                 --image-manifest "$(jq -r .imageManifest <<<"$existing")" \
