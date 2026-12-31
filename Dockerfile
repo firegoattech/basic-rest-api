@@ -1,9 +1,8 @@
 # Images are named in FROM lines so Dependabot can find and update them. Docker Official Images come from
-# AWS's mirror rather than Docker Hub, whose pulls fail on GitHub's runners.
-# Images are named in FROM lines so Dependabot can find and update them.
+# Google's Docker Hub mirror: Docker Hub and ECR Public both limit anonymous pulls, which fail on GitHub's runners.
 FROM ghcr.io/astral-sh/uv:0.13.16 AS uv
 
-FROM public.ecr.aws/docker/library/python:3.15-slim
+FROM mirror.gcr.io/library/python:3.15-slim
 LABEL authors="Jonathan Castellani"
 
 COPY --from=uv /uv /uvx /bin/
